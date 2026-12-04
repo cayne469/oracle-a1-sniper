@@ -1,0 +1,29 @@
+name: Oracle A1.Flex sniper
+
+# Free: public repo, GitHub Actions free minutes, Always Free VM.
+# Runs every 5 minutes (the fastest GitHub schedule). Each run retries
+# launching for ~4.5 minutes, sleeping 60s between rounds.
+# Once the VM exists, every run exits quietly — disable this workflow
+# (Actions tab) after the VM is created and migrated to.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  snipe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install oci
+      - name: Snipe A1.Flex capacity
+        env:
+          OCI_USER: ${{ secrets.OCI_USER }}
+          OCI_TENANCY: ${{ secrets.OCI_TENANCY }}
+          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_REGION: ${{ secrets.OCI_REGION }}
+          OCI_PRIVATE_KEY: ${{ secrets.OCI_PRIVATE_KEY }}
+        run: python oracle_sniper.py
